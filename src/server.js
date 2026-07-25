@@ -23,12 +23,8 @@ app.use(
 );
 app.use(cookieParser());
 app.use(express.json());
+
 const port = process.env.PORT || 3000;
-
-app.get("/api/v1/")
-
-
-
 app.listen(port, () => {
   console.log(`listening on port: ${port}...`);
 });
