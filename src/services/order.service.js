@@ -7,7 +7,11 @@ const { AppError } = require("../middleware/errorHandler");
 const orderSocket = require("../sockets/order.socket");
 
 async function getTaxPercentage() {
-  const { data } = await supabase.from("settings").select("tax_percentage").limit(1).single();
+  const { data } = await supabase
+    .from("settings")
+    .select("tax_percentage")
+    .limit(1)
+    .single();
   return data?.tax_percentage ? Number(data.tax_percentage) : 0;
 }
 
@@ -46,9 +50,16 @@ async function create({ table_id, items, customer_note }) {
     total_price: total,
   });
 
-  const orderItems = await orderRepository.insertOrderItems(order.id, lineItems);
+  const orderItems = await orderRepository.insertOrderItems(
+    order.id,
+    lineItems,
+  );
 
-  const fullOrder = { ...order, order_items: orderItems, restaurant_tables: { table_number: table.table_number } };
+  const fullOrder = {
+    ...order,
+    order_items: orderItems,
+    restaurant_tables: { table_number: table.table_number },
+  };
 
   // Real-time: tell the kitchen a new order just came in.
   orderSocket.emitNewOrder(fullOrder);
@@ -72,7 +83,10 @@ async function updateStatus(id, status) {
   };
 
   if (!validTransitions[existing.status].includes(status)) {
-    throw new AppError(`Cannot move order from "${existing.status}" to "${status}"`, 400);
+    throw new AppError(
+      `Cannot move order from "${existing.status}" to "${status}"`,
+      400,
+    );
   }
 
   const updated = await orderRepository.updateStatus(id, status);

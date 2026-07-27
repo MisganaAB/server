@@ -7,7 +7,10 @@ const { AppError } = require("../middleware/errorHandler");
  * (access_token, refresh_token) plus their employee profile/role.
  */
 async function login(email, password) {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
   if (error || !data?.session) {
     throw new AppError("Invalid email or password", 401);
@@ -16,7 +19,8 @@ async function login(email, password) {
   let employee;
   try {
     employee = await employeeRepository.findByEmail(email);
-  } catch {
+  } catch (err) {
+    console.error("findByEmail failed:", err); // <-- log the real reason
     throw new AppError("No employee record linked to this account", 403);
   }
 
