@@ -11,16 +11,30 @@ async function recordPayment({ order_id, method, amount }) {
     throw new AppError("Order has already been paid", 400);
   }
 
-  if (Number(amount) !== Number(order.total_price)) {
+  const expectedAmount = Number(order.total_price);
+  const paidAmount = Number(amount);
+  if (Math.abs(paidAmount - expectedAmount) > 0.05) {
     throw new AppError("Payment amount does not match order total", 400);
   }
 
-  const payment = await paymentRepository.create({ order_id, method, amount });
+  const payment = await paymentRepository.create({
+    order_id,
+    method: method || "cash",
+    amount: expectedAmount,
+  });
   await orderRepository.updatePaymentStatus(order_id, "paid");
+  await orderRepository.updateStatus(order_id, "completed");
 
   orderSocket.emitPaymentReceived({
     orderId: order_id,
     tableNumber: order.restaurant_tables?.table_number,
+    amount: expectedAmount,
+  });
+
+  orderSocket.emitOrderStatusUpdate({
+    orderId: order_id,
+    tableNumber: order.restaurant_tables?.table_number,
+    status: "completed",
   });
 
   return payment;

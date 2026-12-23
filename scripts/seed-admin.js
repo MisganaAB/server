@@ -4,7 +4,7 @@ const { supabase } = require("../src/config/supabase");
 async function seed() {
   const { data: authUser, error: authError } =
     await supabase.auth.admin.createUser({
-      email: "admin@cafe.com",
+      email: "admin@yahoo.com",
       password: "ChangeMe123!",
       email_confirm: true, // skips email verification for staff accounts
     });
@@ -18,7 +18,7 @@ async function seed() {
     .insert({
       first_name: "Admin",
       last_name: "User",
-      email: "admin@cafe.com",
+      email: "admin@yahoo.com",
       role: "admin",
       active: true,
       auth_user_id: authUser.user.id,

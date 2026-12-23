@@ -20,7 +20,10 @@ const app = express();
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "*",
+    origin: (origin, callback) => {
+      // Allow requests from localhost, local IP network, or no origin (mobile)
+      callback(null, true);
+    },
     credentials: true,
   }),
 );

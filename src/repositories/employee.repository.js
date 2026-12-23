@@ -15,6 +15,16 @@ async function findByEmail(email) {
   return data;
 }
 
+async function findByAuthUserId(authUserId) {
+  const { data, error } = await supabase
+    .from("employees")
+    .select("*")
+    .eq("auth_user_id", authUserId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 async function findById(id) {
   const { data, error } = await supabase.from("employees").select("*").eq("id", id).single();
   if (error) throw error;
@@ -45,4 +55,4 @@ async function remove(id) {
   return true;
 }
 
-module.exports = { findAll, findByEmail, findById, create, update, remove };
+module.exports = { findAll, findByEmail, findByAuthUserId, findById, create, update, remove };

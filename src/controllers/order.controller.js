@@ -30,8 +30,34 @@ async function create(req, res, next) {
 
 async function updateStatus(req, res, next) {
   try {
-    const order = await orderService.updateStatus(req.params.id, req.body.status);
+    const order = await orderService.updateStatus(
+      req.params.id,
+      req.body.status,
+    );
     return success(res, 200, order, "Order status updated");
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function cancelOrder(req, res, next) {
+  try {
+    const order = await orderService.cancelOrder(req.params.id);
+    return success(res, 200, order, "Order cancelled");
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getActiveByTable(req, res, next) {
+  try {
+    const { tableNumber, tableToken, tableId } = req.query;
+    const orders = await orderService.getActiveByTable({
+      table_number: tableNumber ? Number(tableNumber) : undefined,
+      table_token: tableToken,
+      table_id: tableId,
+    });
+    return success(res, 200, orders);
   } catch (err) {
     next(err);
   }
@@ -46,4 +72,4 @@ async function remove(req, res, next) {
   }
 }
 
-module.exports = { getAll, getById, create, updateStatus, remove };
+module.exports = { getAll, getById, getActiveByTable, create, updateStatus, cancelOrder, remove };

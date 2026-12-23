@@ -34,6 +34,7 @@ async function create(req, res, next) {
       last_name,
       email,
       role,
+      auth_user_id: authUser.user.id,
     });
 
     return success(res, 201, { employee, auth_id: authUser.user.id }, "Employee created");

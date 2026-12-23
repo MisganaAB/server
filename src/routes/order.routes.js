@@ -7,6 +7,12 @@ const { createOrderRules, updateStatusRules } = require("../validators/order.val
 // Public: customers place orders from their table without logging in.
 router.post("/", createOrderRules, orderController.create);
 
+// Public: customers can fetch active orders for their table
+router.get("/active", orderController.getActiveByTable);
+
+// Public: customers can cancel their pending order before the kitchen starts preparing.
+router.patch("/:id/cancel", orderController.cancelOrder);
+
 // Staff-only: viewing and managing the order queue.
 router.get("/", authenticate, orderController.getAll);
 router.get("/:id", authenticate, orderController.getById);
